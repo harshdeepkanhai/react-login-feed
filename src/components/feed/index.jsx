@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { useEffect, useState } from 'react';
 import './feed.css';
 
 function getInitials(name) {
@@ -6,51 +6,34 @@ function getInitials(name) {
   return words.slice(0, 2).map((word) => word[0]).join(' ');
 }
 
-class Feed extends Component {
-  state = {
-  	'userCardsArray': []
-  }
-  componentDidMount() {
-  	fetch('https://jsonplaceholder.typicode.com/users')
-	  .then(response => response.json())
-	  .then(json => this.handleResponse(json))
-  }
-  handleResponse(json){
-  	let userCardsArray = [];
-  	for(var i in json){
-  		userCardsArray.push(
-  			<div className="userCardsContainer" key={`userCardItem${i}`}>
-  				<div className="profilePicContainer">
-  					<div className="outerProfileContainer">
-  						<span>
-  						{getInitials(json[i].name)}
-  						</span>
-  					</div>
-  				</div>
-  				<div>
-  				{json[i].name}
-  				</div>
-  				<div>
-  				{json[i].email}
-  				</div>
-  				<div>
-  				{json[i].address.city}
-  				</div>
-  			</div>
-  		);
-  	}
-  	this.setState({ userCardsArray });
-  }
-  render() {
-    return (
-      <div className="feedContainer">
-        <p>Feed</p>
-        <div className="userCardsParent">
-        {this.state.userCardsArray}
-        </div>
+function Feed() {
+	const [users, setUsers] = useState([]);
+
+	useEffect(() => {
+		fetch('https://jsonplaceholder.typicode.com/users')
+			.then((response) => response.json())
+			.then((json) => setUsers(json))
+	}, []);
+
+return (
+    <div className="feedContainer">
+      <p>Feed</p>
+      <div className="userCardsParent">
+        {users.map((user) => (
+          <div className="userCardsContainer" key={user.id}>
+            <div className="profilePicContainer">
+              <div className="outerProfileContainer">
+                <span>{getInitials(user.name)}</span>
+              </div>
+            </div>
+            <div>{user.name}</div>
+            <div>{user.email}</div>
+            <div>{user.address.city}</div>
+          </div>
+        ))}
       </div>
-    );
-  }
+    </div>
+  );
 }
 
 export default Feed;
