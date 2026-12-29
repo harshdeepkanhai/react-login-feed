@@ -2,8 +2,16 @@ import { useEffect, useState } from 'react';
 import './feed.css';
 import { getInitials } from './getInitials';
 
+type User = {
+  id: number;
+  name: string;
+  email: string;
+  address: { city: string };
+};
+
+
 function Feed() {
-	const [users, setUsers] = useState([]);
+	const [users, setUsers] = useState<User[]>([]);
 	const [hasError, setHasError] = useState(false);
 
 	useEffect(() => {

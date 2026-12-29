@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import './login.css';
 
-function Login({ onLogin }) {
+type LoginProps = {
+  onLogin: () => void;
+};
+
+function Login({ onLogin }: LoginProps) {
   const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
 
