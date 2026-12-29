@@ -8,16 +8,26 @@ function getInitials(name) {
 
 function Feed() {
 	const [users, setUsers] = useState([]);
+	const [hasError, setHasError] = useState(false);
 
 	useEffect(() => {
-		fetch('https://jsonplaceholder.typicode.com/users')
-			.then((response) => response.json())
-			.then((json) => setUsers(json))
+	fetch('https://jsonplaceholder.typicode.com/users')
+		.then((response) => {
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			return response.json();
+		})
+		.then((json) => setUsers(json))
+		.catch((error) => {
+		console.error('Loading users failed', error);
+		setHasError(true);
+		});
 	}, []);
+
 
 return (
     <div className="feedContainer">
       <p>Feed</p>
+	  {hasError && <p role="alert">Could not load users. Please try again later.</p>}
       <div className="userCardsParent">
         {users.map((user) => (
           <div className="userCardsContainer" key={user.id}>
