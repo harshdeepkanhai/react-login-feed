@@ -38,3 +38,19 @@ test('shows an error when users fail to load', async () => {
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toContain('Could not load users. Please try again later.');
 });
+
+test('shows a user name as text, never as HTML', async () => {
+  const attack = '<img src=x onerror=alert(1)>';
+  const fakeUsers = [
+    { id: 1, name: attack, email: 'a@example.com', address: { city: 'Ranchi' } },
+  ];
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => fakeUsers }));
+
+  render(<App />);
+  fireEvent.change(screen.getByLabelText('Username:'), { target: { value: 'x' } });
+  fireEvent.change(screen.getByLabelText('Password:'), { target: { value: 'x' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Login' }));
+
+  expect(await screen.findByText(attack)).toBeTruthy();
+  expect(document.querySelector('img')).toBeNull();
+});
