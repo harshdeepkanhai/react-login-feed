@@ -1,5 +1,11 @@
 import React, { Component } from 'react';
 import './feed.css';
+
+function getInitials(name) {
+  const words = name.trim().split(/\s+/);
+  return words.slice(0, 2).map((word) => word[0]).join(' ');
+}
+
 class Feed extends Component {
   state = {
   	'userCardsArray': []
@@ -17,7 +23,7 @@ class Feed extends Component {
   				<div className="profilePicContainer">
   					<div className="outerProfileContainer">
   						<span>
-  						{`${json[i].name[0]} ${json[i].name.split(' ')[1][0 ]}`}
+  						{getInitials(json[i].name)}
   						</span>
   					</div>
   				</div>
