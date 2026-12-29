@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import './App.css';
 
-import Login from './components/login/index.js';
-import Feed from './components/feed/index.js';
+import Login from './components/login';
+import Feed from './components/feed/';
 class App extends Component {
   state = {
     'currentComponent':[]
