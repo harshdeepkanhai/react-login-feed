@@ -1,24 +1,19 @@
-import React, { Component } from 'react';
+import { useState } from 'react';
 import './login.css';
-class Login extends Component {
-	state ={
-		'userName':'',
-		'password':''
-	}
-	handleUserNameChange(e){
-		this.setState({'userName': e.target.value});
-	}
-	handlePasswordChange(e){
-		this.setState({'password': e.target.value});	
-	}
-	handleLogin(){
-		if(this.state.userName.length === 0 || this.state.password.length === 0){
-			alert("Enter valid values");
-		} else {
-			this.props.onLogin();
-		}
-	}
- 	render(){
+
+function Login({ onLogin }) {
+  const [userName, setUserName] = useState('');
+  const [password, setPassword] = useState('');
+
+ 
+   function handleLogin() {
+    if (userName.length === 0 || password.length === 0) {
+      alert('Enter valid values');
+    } else {
+      onLogin();
+    }
+  }
+
  		return(
  			<div className="loginContainer">
  			<div className="formContainer">
@@ -26,23 +21,22 @@ class Login extends Component {
 		 			<span>Username:</span>
 		 			<input 
 			 			type="text"
-			 			value={this.state.userName} 
-			 			onChange={(e)=>this.handleUserNameChange(e)}/> 
+			 			value={userName} 
+			 			onChange={(e)=>setUserName(e.target.value)}/> 
 			 	</div>
 		 		<div className="passwordContainer">
 		 			<span>Password:</span>
 		 			<input 
 			 			type="password"
-			 			value={this.state.password} 
-			 			onChange={(e)=>this.handlePasswordChange(e)}/> 
+			 			value={password} 
+			 			onChange={(e)=>setPassword(e.target.value)}/> 
 			 	</div>
 			 	<div className="loginButtonContainer">
-			 		<button onClick={() => this.handleLogin()} className="button">Login</button>
+			 		<button onClick={() => handleLogin()} className="button">Login</button>
 			 	</div>										
  			</div>
  			</div>
- 		);
- 	}
+		)
 }
 
 export default Login;
