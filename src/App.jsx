@@ -1,41 +1,20 @@
-import React, { Component } from 'react';
+import {useState } from 'react';
 import './App.css';
 
 import Login from './components/login';
 import Feed from './components/feed/';
-class App extends Component {
-  state = {
-    'currentComponent':[]
-  }
-  componentWillMount(){
-    let currentComponent = [];
-    currentComponent.push(
-      <Login 
-        key={"loginComponent"} 
-        changeCurrentComponent={this.changeCurrentComponent.bind(this)}
-        />
-      );
-    this.setState({ currentComponent });
-  }
-  changeCurrentComponent(componentValue){
-    let currentComponent = [];
-    if(componentValue === 'login'){
-        currentComponent.push(
-           <Feed 
-           key={"feedComponent"} 
-           changeCurrentComponent={this.changeCurrentComponent.bind(this)}
-           /> 
-        )
-    }
-    this.setState({ currentComponent });
-  }
-  render() {
+
+
+function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+
     return (
       <div className="App">
-        {this.state.currentComponent}
+        { isLoggedIn ? <Feed /> : <Login onLogin={() => setIsLoggedIn(true)} />}
       </div>
     );
-  }
+
 }
 
 export default App;

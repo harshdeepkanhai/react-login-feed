@@ -15,7 +15,7 @@ class Login extends Component {
 		if(this.state.userName.length === 0 || this.state.password.length === 0){
 			alert("Enter valid values");
 		} else {
-			this.props.changeCurrentComponent("login");
+			this.props.onLogin();
 		}
 	}
  	render(){
