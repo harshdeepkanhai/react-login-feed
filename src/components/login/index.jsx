@@ -18,15 +18,17 @@ function Login({ onLogin }) {
  			<div className="loginContainer">
  			<div className="formContainer">
 	 			<div className="usernameContainer">
-		 			<span>Username:</span>
-		 			<input 
+		 			<label htmlFor="username">Username:</label>
+		 			<input
+						id="username" 
 			 			type="text"
 			 			value={userName} 
 			 			onChange={(e)=>setUserName(e.target.value)}/> 
 			 	</div>
 		 		<div className="passwordContainer">
-		 			<span>Password:</span>
-		 			<input 
+		 			<label htmlFor="password">Password:</label>
+		 			<input
+						id="password" 
 			 			type="password"
 			 			value={password} 
 			 			onChange={(e)=>setPassword(e.target.value)}/> 
