@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
 import './feed.css';
 import { getInitials } from './getInitials';
-
-type User = {
-  id: number;
-  name: string;
-  email: string;
-  address: { city: string };
-};
+import { parseUsers, type User } from './parseUsers';
 
 
 function Feed() {
@@ -20,7 +14,7 @@ function Feed() {
 		if (!response.ok) throw new Error(`HTTP ${response.status}`);
 			return response.json();
 		})
-		.then((json) => setUsers(json))
+		.then((json) => setUsers(parseUsers(json)))
 		.catch((error) => {
 		console.error('Loading users failed', error);
 		setHasError(true);
