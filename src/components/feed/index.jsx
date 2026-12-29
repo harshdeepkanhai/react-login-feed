@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import './feed.css';
-
-function getInitials(name) {
-  const words = name.trim().split(/\s+/);
-  return words.slice(0, 2).map((word) => word[0]).join(' ');
-}
+import { getInitials } from './getInitials';
 
 function Feed() {
 	const [users, setUsers] = useState([]);
