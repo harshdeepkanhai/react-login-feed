@@ -1,0 +1,40 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from main import app, users
+from passwords import hash_password
+
+client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def one_user():
+    users["jeethu"] = hash_password("correct horse")
+    yield
+    users.clear()
+
+
+def log_in(username, password):
+    return client.post("/api/login", json={"username": username, "password": password})
+
+
+def test_right_password_logs_in():
+    assert log_in("jeethu", "correct horse").status_code == 200
+
+
+def test_wrong_password_and_unknown_user_look_the_same():
+    wrong_password = log_in("jeethu", "wrong")
+    unknown_user = log_in("nobody123", "wrong")
+    assert wrong_password.status_code == unknown_user.status_code == 401
+    assert wrong_password.json() == unknown_user.json()
+
+def test_unknown_user_still_checks_a_password(monkeypatch):
+    calls = []
+
+    def fake_verify(stored_hash, password):
+        calls.append(password)
+        return False
+
+    monkeypatch.setattr("main.verify_password", fake_verify)
+    log_in("nobody123", "wrong")
+    assert len(calls) == 1
