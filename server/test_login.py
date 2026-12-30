@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from main import app, users, sessions
 from passwords import hash_password
+from throttle import failures
 
 client = TestClient(app, base_url="https://testserver")
 
@@ -13,6 +14,7 @@ def one_user():
     yield
     users.clear()
     sessions.clear()
+    failures.clear()
     client.cookies.clear()
 
 
@@ -73,3 +75,8 @@ def test_stolen_session_stops_working_after_logout():
     client.cookies.set("session", stolen)
 
     assert client.get("/api/users").status_code == 401
+
+def test_guessing_is_stopped_after_five_wrong_passwords():
+    for _ in range(5):
+        assert log_in("jeethu", "wrong").status_code == 401
+    assert log_in("jeethu", "correct horse").status_code == 429

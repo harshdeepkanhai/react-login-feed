@@ -1,7 +1,8 @@
 import secrets
-from fastapi import FastAPI, HTTPException, Response, Cookie, Depends
+from fastapi import FastAPI, HTTPException, Request, Response, Cookie, Depends
 from pydantic import BaseModel, Field
 from typing import Annotated
+from throttle import failures, is_blocked, record_failure
 
 from passwords import hash_password, verify_password
 
@@ -28,10 +29,16 @@ class LoginRequest(BaseModel):
 
 
 @app.post("/api/login")
-def login(body: LoginRequest, response: Response) -> dict[str, str]:
+def login(body: LoginRequest, request: Request,response: Response) -> dict[str, str]:
+    key = (request.client.host, body.username)
+    if is_blocked(key):
+        raise HTTPException(status_code=429, detail="Too many attempts. Please try again later.")
+
     stored_hash = users.get(body.username, DUMMY_HASH)
     if not verify_password(stored_hash, body.password):
+        record_failure(key)
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    failures.pop(key, None)
     token = secrets.token_urlsafe(32)
     sessions[token] = body.username
     response.set_cookie(
