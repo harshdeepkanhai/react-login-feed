@@ -1,10 +1,16 @@
 import secrets
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Response, Cookie, Depends
 from pydantic import BaseModel, Field
+from typing import Annotated
 
 from passwords import hash_password, verify_password
 
 app = FastAPI()
+
+PEOPLE = [
+    {"id": 1, "name": "Asha Verma", "email": "asha@example.com", "address": {"city": "Ranchi"}},
+    {"id": 2, "name": "Kabir", "email": "kabir@example.com", "address": {"city": "Pune"}},
+]
 
 # username -> password hash. Moves to a database later.
 users: dict[str, str] = {}
@@ -37,3 +43,14 @@ def login(body: LoginRequest, response: Response) -> dict[str, str]:
         samesite="lax",
     )
     return {"username": body.username}
+
+def current_user(session: Annotated[str | None, Cookie()] = None) -> str:
+    username = sessions.get(session) if session else None
+    if username is None:
+        raise HTTPException(status_code=401, detail="Please log in")
+    return username
+
+
+@app.get("/api/users")
+def list_users(username: Annotated[str, Depends(current_user)]) -> list[dict]:
+    return PEOPLE

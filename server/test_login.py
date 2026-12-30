@@ -1,10 +1,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from main import app, users
+from main import app, users, sessions
 from passwords import hash_password
 
-client = TestClient(app)
+client = TestClient(app, base_url="https://testserver")
 
 
 @pytest.fixture(autouse=True)
@@ -12,6 +12,8 @@ def one_user():
     users["jeethu"] = hash_password("correct horse")
     yield
     users.clear()
+    sessions.clear()
+    client.cookies.clear()
 
 
 def log_in(username, password):
@@ -48,3 +50,17 @@ def test_login_sets_a_protected_cookie():
 
 def test_failed_login_sets_no_cookie():
     assert "set-cookie" not in log_in("jeethu", "wrong").headers
+
+
+def test_users_need_a_login():
+    assert client.get("/api/users").status_code == 401
+
+
+def test_made_up_session_is_rejected():
+    client.cookies.set("session", "made-up")
+    assert client.get("/api/users").status_code == 401
+
+
+def test_logged_in_user_gets_the_users():
+    log_in("jeethu", "correct horse")
+    assert client.get("/api/users").status_code == 200
