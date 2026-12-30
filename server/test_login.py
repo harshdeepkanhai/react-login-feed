@@ -38,3 +38,13 @@ def test_unknown_user_still_checks_a_password(monkeypatch):
     monkeypatch.setattr("main.verify_password", fake_verify)
     log_in("nobody123", "wrong")
     assert len(calls) == 1
+
+def test_login_sets_a_protected_cookie():
+    cookie = log_in("jeethu", "correct horse").headers["set-cookie"]
+    assert "HttpOnly" in cookie
+    assert "Secure" in cookie
+    assert "SameSite=lax" in cookie
+
+
+def test_failed_login_sets_no_cookie():
+    assert "set-cookie" not in log_in("jeethu", "wrong").headers
