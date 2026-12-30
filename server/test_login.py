@@ -64,3 +64,12 @@ def test_made_up_session_is_rejected():
 def test_logged_in_user_gets_the_users():
     log_in("jeethu", "correct horse")
     assert client.get("/api/users").status_code == 200
+
+def test_stolen_session_stops_working_after_logout():
+    log_in("jeethu", "correct horse")
+    stolen = client.cookies["session"]
+
+    client.post("/api/logout")
+    client.cookies.set("session", stolen)
+
+    assert client.get("/api/users").status_code == 401

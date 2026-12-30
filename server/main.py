@@ -54,3 +54,9 @@ def current_user(session: Annotated[str | None, Cookie()] = None) -> str:
 @app.get("/api/users")
 def list_users(username: Annotated[str, Depends(current_user)]) -> list[dict]:
     return PEOPLE
+
+@app.post("/api/logout", status_code=204)
+def logout(response: Response, session: Annotated[str | None, Cookie()] = None) -> None:
+    if session:
+        sessions.pop(session, None)
+    response.delete_cookie("session", httponly=True, secure=True, samesite="lax")
